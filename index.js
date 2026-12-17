@@ -1,7 +1,6 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const supabaseClient = require('@supabase/supabase-js');
-const { isValidStateAbbreviation } = require('usa-state-validator');
 const dotenv = require('dotenv');
 
 const app = express();
@@ -16,14 +15,29 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY;
 const supabase = supabaseClient.createClient(supabaseUrl, supabaseKey);
 
+// page routes
+// home page
 app.get('/', (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+  res.sendFile('public/home.html', { root: __dirname });
 });
 
-app.get('/customers', async (req, res) => {
-  console.log('Attempting to get all Customers');
+// explore page
+app.get('/explore', (req, res) => {
+  res.sendFile('public/explore.html', { root: __dirname });
+});
 
-  const { data, error } = await supabase.from('customer').select();
+// about page
+app.get('/about', (req, res) => {
+  res.sendFile('public/about.html', { root: __dirname });
+});
+
+// getting upcoming launches
+app.get('/api/launches/upcoming', async (req, res) => {
+  console.log('Attempting to get upcoming launches');
+
+  const { data, error } = await supabase.from('launches').select().gte('net', new Date().toISOString()).order('net', {ascending: true}).limit(15);
+  // .gte - launches that are after now (no past launches)
+  // .order (soonest is first)
 
   if (error) {
     console.log(`Error: ${JSON.stringify(error)}`);
@@ -37,30 +51,28 @@ app.get('/customers', async (req, res) => {
   }
 });
 
-app.post('/customer', async (req, res) => {
-  console.log('Attempting to add Customer');
+// POST/customer route to favorite launch route - writes to the DB (rubric requirment)
+app.post('/api/favorites', async (req, res) => {
+  console.log('Attempting to add Favorite');
   console.log(`Request: ${JSON.stringify(req.body)}`);
 
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const state = req.body.state;
+  const launchId = req.body.launch_id;
 
-  if (!isValidStateAbbreviation(state)) {
-    console.log(`State: ${state} is Invalid`);
+  if (!launchId) {
+    console.log('launch_id is missing');
     res.statusCode = 400;
     res.json({
-      message: `${state} is not a valid 2 Letter Abbreviation for a state`,
+      message: 'launch_id is required',
     });
     return;
   }
 
+// the insert
   const { data, error } = await supabase
-    .from('customer')
+    .from('favorites')
     .insert([
       {
-        customer_first_name: firstName,
-        customer_last_name: lastName,
-        customer_state: state,
+        launch_id: launchId,
       },
     ])
     .select();
@@ -77,6 +89,103 @@ app.post('/customer', async (req, res) => {
   }
 });
 
+// adding routes for app
+app.delete('/api/favorites/:id', async (req, res) => {
+  console.log(`Attempting to remove Favorite ${req.params.id}`);
+
+  const { error } = await supabase.from('favorites').delete().eq('id', req.params.id);
+
+  if (error) {
+    console.log(`Error: ${JSON.stringify(error)}`);
+    res.statusCode = 500;
+    res.json({
+      message: 'An error occured when attempting to remove the favorite',
+    });
+  } else {
+    res.json({message: 'Removed' });
+  }
+});
+
+// syncing the launch library to supabase db
+app.post('/api/sync', async (req, res) => {
+  console.log('Attempting to sync launches from launch library 2');
+
+  // dev server while building (no rate limit). switch before submiting to the real one
+  const baseUrl = 'https://lldev.thespacedevs.com';
+
+  let launches;
+  try {
+    const upcomingResponse = await fetch(`${baseUrl}/2.3.0/launches/upcoming/?limit=50`);
+    const previousResponse = await fetch(`${baseUrl}/2.3.0/launches/previous/?limit=100`);
+
+    if (!upcomingResponse.ok || !previousResponse.ok) {
+      throw new Error('Launch library did not respond. may be limited by rate, try again later');
+    }
+
+    const upcoming = await upcomingResponse.json();
+    const previous = await previousResponse.json();
+    launches = [...upcoming.results, ...previous.results];
+  } catch (err) {
+    console.log(`Error: ${err.message}`);
+    res.statusCode = 502;
+    res.json({message: err.message });
+    return;
+  }
+
+  // turn each launch from library to match to the supabase launch table
+  const rows = launches.map((l) => ({
+    id: l.id,
+    name: l.name,
+    net: l.net,
+    status: l.status?.name,
+    provider: l.launch_service_provider?.name,
+    rocket: l.rocket?.configuration?.full_name,
+    pad_name: l.pad?.name,
+    latitude: l.pad?.latitude,
+    longitude: l.pad?.longitude,
+    image: l.image?.image_url,
+    description: l.mission?.description,
+  }));
+
+  // doesnt remove duplicates
+  // const { data, error } = await supabase.from('launches').upsert(rows).select();
+
+  const uniqueRows = rows.filter((row,index) => rows.findIndex((r) => r.id === row.id) === index);
+  const { data, error } = await supabase.from('launches').upsert(uniqueRows).select();
+
+
+  if (error) {
+    console.log(`Error: ${JSON.stringify(error)}`);
+    res.statusCode = 500;
+    res.json({
+      message: 'An error occured when attempting to save launches',
+    });
+  } else {
+    console.log(`Saved ${data.length} launches`);
+    res.json({message: `Synced ${data.length} launches` });
+  }
+});
+
+// past launches route for explore page of app
+app.get('/api/launches/previous', async (req, res) => {
+  console.log('Attempting to get previous launches');
+
+  const { data, error } = await supabase.from('launches').select().lt('net', new Date().toISOString()).order('net', { ascending: false });
+
+  if (error) {
+    console.log(`Error: ${JSON.stringify(error)}`);
+    res.statusCode = 500;
+    res.json({
+      message: 'An error occured when attempting to retrieve previous launches',
+    });
+  } else {
+    console.log(`Recieved Data: ${JSON.stringify(data)}`);
+    res.json(data);
+  }
+});
+
 app.listen(port, () => {
   console.log(`App is available on port: ${port}`);
 });
+
+module.exports = app;
