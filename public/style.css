@@ -383,4 +383,50 @@ main {
     height: 400px;
 }
 
+/* about page */
+.about-top {
+    display: flex;
+    justify-content:flex-start;
+    align-items: center;
+    gap: 5rem;
+}
+
+/* pixel rocket */
+.about-rocket {
+    width:200px;
+    /* used to keep pixels sharp */
+    image-rendering: pixelated;
+}
+.about-intro {
+    max-width: 700px;
+    font-size: 1.1rem;
+}
+
+/* 3 col, equal width */
+.about-grid {
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1rem;
+}
+
+.data-flow {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.data-flow .card {
+    flex: 1;
+    text-align: center;
+}
+
+.arrow {
+    font-size: 1.75 rem;
+    color: var(--accent);
+}
+
+.creator-facts dt {
+    color: var(--accent);
+}
 
