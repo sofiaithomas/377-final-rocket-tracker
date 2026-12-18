@@ -1,0 +1,57 @@
+<html>
+    <head>
+        <title> Rocket Tracker </title>
+        <link rel="stylesheet" href="style.css">
+        <script src="home.js"></script>
+    </head>
+
+    <body>
+        <header class="site-header">
+            <div class="inner">
+                <!-- EDIT TO BE MORE UNIQUE LATER -->
+                <a class="logo" href="/"> Rocket<span>Tracker</span></a> 
+                <nav class="nav">
+                    <a href="/" aria-current="page"> Home </a>
+                    <a href="/explore"> Explore </a>
+                    <a href="/about"> About </a>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <section>
+                <div class="section-head">
+                    <h1> Next launch</h1>
+                    <button id="refresh-btn" class="button-23"> Refresh Data </button>
+                </div>
+                <p id="message" class="message" hidden></p>
+                <div id="next-launch" class="card">
+                    <p class="muted"> Loading... </p>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <h2> Upcoming launches </h2>
+                </div>
+                <div id="upcoming-list" class="launch-grid"></div>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <h2> Your saved launches</h2>
+                </div>
+                <div class="card">
+                    <ul id="favorites-list" class="favorites-list"></ul>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="inner">
+                <span> Data: Launch Library 2 by The Space Devs</span>
+            </div>
+        </footer>
+
+    </body>
+</html>

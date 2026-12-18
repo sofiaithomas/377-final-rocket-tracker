@@ -1,0 +1,371 @@
+/* here we go! */
+
+:root {
+    --bg: #0b1020;
+    --surface: #141b31;
+    --surface-2: #1c2542;
+    --border: #2a3558;
+    --text: #e8ecf6;
+    --muted: #9aa5c4;
+    --accent: #f9a974;
+    --accent-2: #79badb;
+    --success: #5fb890;
+    --danger: #d15965;
+    --radius: 12px;
+    --font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin:0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    color: var(--accent-2);
+}
+
+h1,h2,h3 {
+    line-height: 1.5;
+    margin: 0 0 0.5rem;
+}
+
+/* header and navigation */
+.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.site-header .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.nav {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+}
+
+.nav a:hover,
+.nav a[aria-current='page'] {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+/* layout */
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.message {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--muted);
+}
+
+.message.error {
+    color: var(--danger);
+}
+
+/* status badges */
+.badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+}
+
+.badge.go {
+    background: rgba(62, 207, 142, 0.15);
+    color: var(--success);
+}
+
+.badge.hold {
+    background: rgba(255, 93, 108, 0.15);
+    color: var(--danger);
+}
+
+/* hero (next launch) */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.hero img {
+    width: 100%;
+    height: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+}
+
+.hero-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.countdown {
+    display: flex;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.countdown div {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    text-align: center;
+    min-width: 64px;
+}
+
+.countdown strong {
+    display: block;
+    font-size: 1.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.countdown span {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0 0 1rem;
+}
+
+.facts dt {
+    color: var(--muted);
+}
+
+.facts dd {
+    margin: 0;
+}
+
+/* ---------- Launch list ---------- */
+
+.launch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.launch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0;
+    overflow: hidden;
+}
+
+.launch-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    background: var(--surface-2);
+}
+
+.launch-card .body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1;
+}
+
+.launch-card h3 {
+    font-size: 1rem;
+}
+
+.launch-card .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+}
+
+/* ---------- Favorites ---------- */
+
+.favorites-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.favorites-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+
+/* Footer */
+
+.site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.site-footer .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Small screens */
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .countdown strong {
+    font-size: 1.4rem;
+  }
+
+  #map {
+    height: 360px;
+  }
+}
+
+/* Standard button (button-23) */
+/* From button website recommended from Assignment 2 */
+
+.button-23 {
+    background-color: #FFFFFF;
+    border: 1px solid #222222;
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: #222222;
+    cursor: pointer;
+    display: inline-block;
+    font-family: Circular,-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+    margin: 0;
+    outline: none;
+    padding: 13px 23px;
+    position: relative;
+    text-align: center;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: box-shadow .2s,-ms-transform .1s,-webkit-transform .1s,transform .1s;
+    user-select: none;
+    -webkit-user-select: none;
+    width: auto;
+}
+
+.button-23:focus-visible {
+    box-shadow: #222222 0 0 0 2px, rgba(255, 255, 255, 0.8) 0 0 0 4px;
+    transition: box-shadow .2s;
+}
+
+.button-23:active {
+    background-color: #F7F7F7;
+    border-color: #000000;
+    transform: scale(.96);
+}
+
+.button-23:disabled {
+    border-color: #DDDDDD;
+    color: #DDDDDD;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* Smaller versions for the star and Remove buttons */
+.button-23.small {
+    padding: 6px 12px;
+}
+
+/* A saved launch: orange star instead of the gray disabled look */
+.button-23.saved:disabled {
+    color: var(--accent);
+    border-color: var(--accent);
+    cursor: default;
+}
+
+

@@ -89,6 +89,26 @@ app.post('/api/favorites', async (req, res) => {
   }
 });
 
+app.get('/api/favorites', async (req, res) => {
+  console.log('Attempting to get all Favorites');
+
+  const { data, error } = await supabase
+    .from('favorites')
+    .select('id, created_at, launch_id, launches(name, net, provider, status)')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.log(`Error: ${JSON.stringify(error)}`);
+    res.statusCode = 500;
+    res.json({
+      message: 'An error occurred when attempting to retrieve favorites',
+    });
+  } else {
+    console.log(`Recieved Data: ${JSON.stringify(data)}`);
+    res.json(data);
+  }
+});
+
 // adding routes for app
 app.delete('/api/favorites/:id', async (req, res) => {
   console.log(`Attempting to remove Favorite ${req.params.id}`);
@@ -110,8 +130,8 @@ app.delete('/api/favorites/:id', async (req, res) => {
 app.post('/api/sync', async (req, res) => {
   console.log('Attempting to sync launches from launch library 2');
 
-  // dev server while building (no rate limit). switch before submiting to the real one
-  const baseUrl = 'https://lldev.thespacedevs.com';
+  // ll2 (limit: 15 reqs per hour)
+  const baseUrl = 'https://ll.thespacedevs.com';
 
   let launches;
   try {
