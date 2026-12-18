@@ -2,6 +2,7 @@
 // Components: next launch + countdown till, upcoming launches, refresh data, favorite launches
 // all data should come from the supabase backend with fetch()
 
+// track of countdown timer and keeps ids that user has saved
 let countdownTimer;
 let savedLaunchIds = [];
 
@@ -18,7 +19,9 @@ function escapeHtml(text) {
 
 // function to turn date time into formatted "Sun, Dec 20, 2026, 10:00 PM"
 function formatDate(dateString) {
-    if (!dateString) return 'Date TBD';
+    if (!dateString) {
+        return 'Date TBD';
+    }
     return new Date(dateString).toLocaleString(undefined, {
         weekday: 'short',
         month: 'short',
@@ -37,11 +40,11 @@ function badgeClass(status) {
     return '';
 }
 
-function showMessage(text, isError) {
-    const message = document.getElementById('message');
-    message.hidden = false;
-    message.textContent = text;
-    message.classList.toggle('error', isError === true);
+//message for under "Next Launch"
+function showMessage(text) {
+    const messageBox = document.getElementById('message');
+    messageBox.hidden = false;
+    messageBox.textContent = text;
 }
 
 /* Next launch and countdown section */
@@ -56,24 +59,27 @@ function showNextLaunch(launch) {
 
     let image = '';
     if (launch.image) {
-        image = `<img src="${escapeHtml(launch.image)}"alt="${escapeHtml(launch.name)}" />`;
+        image = `<img src="${launch.image}" alt="${launch.name}" />`;
     }
 
+    // cards html with launch data
     box.innerHTML = `
-    <div class = "hero">
+    <div class = "next-card">
         <div>
-            <div class="hero-label"> Next up</div>
+            <div class="next-label"> Next up</div>
             <h2>${escapeHtml(launch.name)}</h2>
-            <span class="badge${badgeClass(launch.status)}"> ${escapeHtml(launch.status || 'Unknown')}</span>
-                <div id="countdown" class="countdown"></div>
-                <dl class = "facts">
-                    <dt> Launch Time </dt>
-                    <dd>${escapeHtml(formatDate(launch.net))}</dd>
-                    <dt>Rocket</dt><dd>${escapeHtml(launch.rocket || 'Unknown')}</dd>
-                    <dt>Provider</dt><dd>${escapeHtml(launch.provider || 'Unknown')}</dd>
-                    <dt>Launch pad</dt><dd>${escapeHtml(launch.pad_name || 'Unknown')}</dd>
-                </dl>
-                <p class ="muted">${escapeHtml(launch.description || 'No mission description yet.')}</p>
+            <span class="badge ${badgeClass(launch.status)}">${launch.status || 'Unknown'}</span>
+            
+            <div id="countdown" class="countdown"></div>
+
+            <dl class = "facts">
+                <dt> Launch Time </dt> <dd>${formatDate(launch.net)}</dd>
+                <dt>Rocket</dt> <dd>${launch.rocket || 'Unknown'}</dd>
+                <dt>Provider</dt> <dd>${launch.provider || 'Unknown'}</dd>
+                <dt>Launch pad</dt><dd>${launch.pad_name || 'Unknown'}</dd>
+            </dl>
+
+            <p class ="muted">${launch.description || 'No mission description yet.'}</p>
         </div>
         ${image}
     </div>`;
@@ -83,28 +89,30 @@ function showNextLaunch(launch) {
 
 function startCountdown(launchTime) {
     clearInterval(countdownTimer);
+    
+    //launch time in milliseconds
     const target = new Date(launchTime).getTime();
 
     function updateCountdown() {
-        const box = document.getElementById('countdown');
         const msLeft = target - Date.now();
 
         if (msLeft <= 0 ) {
-            box.innerHTML = '<div><strong> Launch time reached </strong></div>';
+            document.getElementById('countdown').innerHTML = '<div><strong> Launch time reached </strong></div>';
             clearInterval(countdownTimer);
             return;
         }
 
+        // break out ms to days, hours, min, sec
         const days = Math.floor(msLeft / 86400000);
         const hours = Math.floor((msLeft % 86400000) / 3600000);
         const minutes = Math.floor((msLeft % 3600000) / 60000);
         const seconds = Math.floor((msLeft % 60000) / 1000);
 
-        box.innerHTML = `
+        document.getElementById('countdown').innerHTML = `
             <div><strong>${days}</strong><span>days</span></div>
-            <div><strong>${String(hours).padStart(2,'0')}</strong><span>hrs</span></div>
-            <div><strong>${String(minutes).padStart(2,'0')}</strong><span>min</span></div>
-            <div><strong>${String(seconds).padStart(2,'0')}</strong><span>sec</span></div>
+            <div><strong>${hours}</strong><span>hrs</span></div>
+            <div><strong>${minutes}</strong><span>min</span></div>
+            <div><strong>${seconds}</strong><span>sec</span></div>
         `;
     }
 
@@ -133,10 +141,10 @@ function showUpcoming(launches) {
                     <div class="muted">${escapeHtml(formatDate(launch.net))}</div>
                     <div class="muted">${escapeHtml(launch.provider || '')}</div>
                     <div class="row">
-                        <span class="badge${badgeClass(launch.status)}">${escapeHtml(launch.status || 'Unknown')}</span>
-                        <button class="button-23 small ${isSaved ? 'saved' : ''}" data-launch-id="${escapeHtml(launch.id)}"
+                        <span class="badge ${badgeClass(launch.status)}">${escapeHtml(launch.status || 'Unknown')}</span>
+                        <button class="button-23 small ${isSaved ? 'saved' : ''}" onclick="saveFavorite('${launch.id}')"
                             title="${isSaved ? 'Saved' : 'Save this launch'}" ${isSaved ? 'disabled' : ''}>
-                            ${isSaved ? '★' : ' ☆'}
+                            ${isSaved ? '★' : '☆'}
                         </button>
                     </div>
                 </div>
@@ -152,7 +160,7 @@ async function loadLaunches() {
 
     if (!response.ok) {
         document.getElementById('next-launch').innerHTML =
-        `<p class="message error">${escapeHtml(launches.message)}</p>`;
+        '<p>' + launches.message + '</p>';
         return;
     }
 
@@ -170,7 +178,7 @@ async function loadFavorites() {
     const favorites = await response.json();
 
     if (!response.ok) {
-        list.innerHTML = `<li class="message error">${escapeHtml(favorites.message)}</li>`;
+        list.innerHTML = '<li>' + favorites.message + '</li>';
         return;
     }
 
@@ -181,17 +189,18 @@ async function loadFavorites() {
         return;
     }
 
-    list.innerHTML = favorites
-        .map((favorite) => {
-            const launch = favorite.launches || {};
-            return `
-                <li>
-                    <span><strong>${escapeHtml(launch.name || 'Unknown launch')}</strong>
-                        <span class="muted"> · ${escapeHtml(formatDate(launch.net))}</span></span>
-                    <button class="button-23 small" data-remove-id="${favorite.id}">Remove</button>
-                </li>`;
-        })
-        .join('');
+    list.innerHTML = '';
+
+    favorites.forEach((favorite) => {
+        const launch = favorite.launches;
+
+        list.innerHTML += `
+            <li>
+                <span><strong>${launch.name}</strong> <span class="muted"> - ${formatDate(launch.net)}</span></span>
+                <button class="button-23 small" onclick="removeFavorite(${favorite.id})">Remove</button>
+            </li>
+        `;
+    });
 }
 
 // fetch call 3 - post /api/favorites to the database for the table
@@ -204,7 +213,7 @@ async function saveFavorite(launchId) {
 
     if (!response.ok) {
         const result = await response.json();
-        showMessage(result.message, true);
+        showMessage(result.message);
         return;
     }
 
@@ -214,11 +223,11 @@ async function saveFavorite(launchId) {
 
 // fetch call 4 - delete /api/favorites/ the id
 async function removeFavorite(favoriteId) {
-    const response = await fetch(`/api/favorites/${favoriteId}`, { method: 'DELETE' });
+    const response = await fetch('/api/favorites/' + favoriteId, { method: 'DELETE', });
 
     if (!response.ok) {
         const result = await response.json();
-        showMessage(result.message, true);
+        showMessage(result.message);
         return;
     }
 
@@ -235,7 +244,7 @@ async function refreshData() {
 
     const response = await fetch('/api/sync', { method: 'POST' });
     const result = await response.json();
-    showMessage(result.message, !response.ok);
+    showMessage(result.message);
 
     button.disabled = false;
     button.textContent = 'Refresh data';
@@ -245,18 +254,6 @@ async function refreshData() {
 // make it start when the page loads
 window.onload = async () => {
     document.getElementById('refresh-btn').addEventListener('click', refreshData);
-
-    // one click listener for each star button on the lsit
-    document.getElementById('upcoming-list').addEventListener('click', (event) => {
-        const starButton = event.target.closest('[data-launch-id]');
-        if (starButton) saveFavorite(starButton.dataset.launchId);
-    });
-
-    // one click listener for every remove button
-    document.getElementById('favorites-list').addEventListener('click', (event) => {
-        const removeButton = event.target.closest('[data-remove-id]');
-        if (removeButton) removeFavorite(removeButton.dataset.removeId);
-    });
 
     await loadFavorites(); // first so the filled star shows it is already a favorite
     await loadLaunches();

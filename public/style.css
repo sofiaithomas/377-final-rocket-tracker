@@ -149,15 +149,15 @@ main {
     color: var(--danger);
 }
 
-/* hero (next launch) */
-.hero {
+/* next launch card (next launch) */
+.next-card {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 1.5rem;
     align-items: stretch;
 }
 
-.hero img {
+.next-card img {
     width: 100%;
     height: 100%;
     max-height: 340px;
@@ -166,7 +166,7 @@ main {
     background: var(--surface-2);
 }
 
-.hero-label {
+.next-label {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-size: 0.8rem;
@@ -214,7 +214,7 @@ main {
     margin: 0;
 }
 
-/* ---------- Launch list ---------- */
+/* Launch list */
 
 .launch-grid {
     display: grid;
@@ -256,7 +256,7 @@ main {
     margin-top: auto;
 }
 
-/* ---------- Favorites ---------- */
+/* Favorites */
 
 .favorites-list {
     list-style: none;
@@ -297,7 +297,7 @@ main {
 /* Small screens */
 
 @media (max-width: 760px) {
-  .hero {
+  .next-card {
     grid-template-columns: 1fr;
   }
 
@@ -366,6 +366,21 @@ main {
     color: var(--accent);
     border-color: var(--accent);
     cursor: default;
+}
+
+/* explore page */
+
+#map {
+    height: 450px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-top: 1rem;
+}
+
+/* boxes around charts */
+.chart-box {
+    position: relative;
+    height: 400px;
 }
 
 

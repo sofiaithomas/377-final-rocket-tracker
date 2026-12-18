@@ -1,0 +1,64 @@
+<html>
+    <head>
+        <title> Rocket Tracker - Explore </title>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+            crossorigin=""/>
+        <link rel="stylesheet" href="style.css"/>
+        // leaflet
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+        //chart.js
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="/explore.js"></script>
+    </head>
+
+    <body>
+        <header class="site-header">
+            <div class="inner">
+                <a class="logo" href="/">Rocket<span>Tracker</span></a>
+                <nav class="nav">
+                    <a href="/">Home</a>
+                    <a href="/explore" aria-current="page">Explore</a>
+                    <a href="/about">About</a>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <section>
+                <h1>Explore Recent Launches</h1>
+                <p id="summary" class="muted">Loading...</p>
+            </section>
+
+            <section>
+                <h2>Where Launches Happen</h2>
+                <p class="muted">Each circle is a launch pad. The larger the circle, the more launches it has had. Click a circle for details.</p>
+                <div id="map"></div>
+            </section>
+
+            <section>
+                <h2>Launches by Provider</h2>
+                <div class="card chart-box">
+                    <canvas id="provider-chart"></canvas>
+                </div>
+            </section>
+
+            <section>
+                <h2>How reliable is each rocket?</h2>
+                <p class="muted"> Successful vs. failed launches for most-flown rockets</p>
+                <div class="card chart-box">
+                    <canvas id="rocket-chart"></canvas>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="inner">
+                <span>Data: Launch Library 2 by The Space Devs - Map: OpenStreetMap contributors</span>
+            </div>
+        </footer>
+
+    </body>
+</html>
